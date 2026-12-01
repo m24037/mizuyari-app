@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\PlantController;
+use App\Http\Controllers\PlantImportController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SummaryController;
 use App\Http\Controllers\WateringLogController;
@@ -20,11 +21,14 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
-    Route::resource('plants', PlantController::class);
-
     Route::get('/summary', [SummaryController::class, 'index'])->name('summary.index');
 
+    Route::get('plants/import', [PlantImportController::class, 'create'])->name('plants.import.create');
+    Route::post('plants/import', [PlantImportController::class, 'store'])->name('plants.import.store');
+
     Route::get('/plants/{plant}/photo', [PlantController::class, 'photo'])->name('plants.photo');
+
+    Route::resource('plants', PlantController::class);
     Route::resource('plants.watering-logs', WateringLogEntryController::class)
         ->only(['create', 'store'])
         ->scoped();
