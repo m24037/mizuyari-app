@@ -1,63 +1,36 @@
-@props(['plant', 'today', 'due' => false])
+@props(['plant', 'today', 'featured' => false])
 
-@php($date = $plant->next_watering_date)
+@if ($featured)
+    <section aria-label="優先する水やり" class="plant-photo-frame grid min-w-0 grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] gap-3 p-1.5 sm:gap-5 lg:grid-cols-2">
+        <a href="{{ route('plants.show', $plant) }}" aria-label="{{ $plant->name }}の詳細を開く" class="grid min-w-0 rounded-2xl">
+            <x-plant-photo :$plant class="min-h-36 rounded-2xl sm:min-h-48" />
+        </a>
 
-<li @class([
-    'flex min-w-0 flex-col gap-3 rounded-xl border p-2.5 sm:p-3',
-    'plant-due' => $due,
-    'plant-paper' => ! $due,
-])>
-    <a
-        href="{{ route('plants.show', $plant) }}"
-        class="block flex-1 space-y-2 rounded-lg"
-    >
-        <x-plant-photo
-            :plant="$plant"
-            :lazy="! $due"
-            @class(['rounded-lg', 'aspect-[2/1] max-h-56' => $due, 'aspect-[4/3]' => ! $due])
-        />
-
-        <div class="flex flex-wrap items-start justify-between gap-x-3 gap-y-1.5 px-0.5">
+        <div class="grid min-w-0 content-center justify-items-start gap-3 py-3 pr-1.5 sm:pr-3">
             <div class="min-w-0">
-                <h3 @class(['break-words font-semibold', 'text-base sm:text-lg' => $due, 'text-sm sm:text-base' => ! $due])>{{ $plant->name }}</h3>
+                <h2 class="break-words text-xl font-bold leading-tight tracking-tight sm:text-2xl">
+                    <a href="{{ route('plants.show', $plant) }}" class="hover:underline hover:underline-offset-4">{{ $plant->name }}</a>
+                </h2>
                 @if (filled($plant->location))
-                    <p class="mt-0.5 break-words text-xs text-[color:var(--plant-muted)]">{{ $plant->location }}</p>
+                    <p class="mt-1 break-words text-xs text-[color:var(--plant-muted)] sm:text-sm">{{ $plant->location }}</p>
                 @endif
             </div>
-
-            @if ($due)
-                <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-[color:var(--plant-due)]">
-                    <span aria-hidden="true" class="size-1.5 shrink-0 rounded-full bg-current"></span>
-                    {{ $date->lt($today) ? '予測日を過ぎています' : '予測日が今日' }}
-                </span>
-            @endif
+            <x-plant-watering-forecast :date="$plant->next_watering_date" :$today class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm" />
+            <x-plant-watering-button :$plant primary />
         </div>
-    </a>
-
-    @if ($date)
-        <p class="flex flex-wrap items-baseline gap-x-2 px-0.5 text-xs text-[color:var(--plant-muted)]">
-            @if ($due)
-                <span>次回予測日</span>
-            @endif
-            <time class="font-semibold tabular-nums text-[color:var(--plant-ink)]" datetime="{{ $date->toDateString() }}">
-                {{ $date->format('n/j') }}
-            </time>
-            @unless ($due)
-                <span>あと{{ (int) $today->diffInDays($date->copy()->startOfDay()) }}日</span>
-            @endunless
-        </p>
-    @endif
-
-    <a
-        href="{{ route('plants.watering-logs.create', $plant) }}"
-        data-plant-name="{{ $plant->name }}"
-        data-watering-action="{{ route('plants.watering-logs.store', $plant) }}"
-        x-on:click.prevent="selectedPlant = { name: $el.dataset.plantName, action: $el.dataset.wateringAction }; $dispatch('open-modal', 'watering-entry')"
-        aria-haspopup="dialog"
-        @class([
-            'flex min-h-11 items-center justify-center rounded-md px-2 py-2 text-center text-xs font-semibold sm:text-sm',
-            'plant-primary' => $due,
-            'plant-secondary' => ! $due,
-        ])
-    >水やりした</a>
-</li>
+    </section>
+@else
+    <li class="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 py-2.5 sm:grid-cols-[minmax(0,1fr)_minmax(6rem,0.45fr)_auto] sm:gap-4">
+        <a href="{{ route('plants.show', $plant) }}" class="group grid min-w-0 grid-cols-[2.75rem_minmax(0,1fr)] items-center gap-2 rounded-lg sm:grid-cols-[3rem_minmax(0,1fr)] sm:gap-3">
+            <x-plant-photo :$plant lazy class="aspect-square rounded-lg" />
+            <div class="min-w-0">
+                <h3 class="break-words font-semibold group-hover:underline group-hover:underline-offset-4">{{ $plant->name }}</h3>
+                @if (filled($plant->location))
+                    <p class="break-words text-xs text-[color:var(--plant-muted)]">{{ $plant->location }}</p>
+                @endif
+            </div>
+        </a>
+        <x-plant-watering-forecast :date="$plant->next_watering_date" :$today class="col-start-1 row-start-2 flex flex-wrap items-baseline gap-x-2 pl-[3.25rem] text-xs empty:hidden sm:col-start-2 sm:row-start-1 sm:grid sm:pl-0 sm:text-sm" />
+        <x-plant-watering-button :$plant class="col-start-2 row-span-2 row-start-1 sm:col-start-3 sm:row-span-1" />
+    </li>
+@endif

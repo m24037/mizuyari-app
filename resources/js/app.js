@@ -22,6 +22,16 @@ Alpine.data('plantTheme', () => ({
 
 Alpine.data('wateringEntryForm', (initialMemo) => ({
     memo: initialMemo ?? '',
+    submitting: false,
+
+    submitEntry(event) {
+        if (this.submitting) {
+            event.preventDefault();
+            return;
+        }
+
+        this.submitting = true;
+    },
 
     resetEntry(form) {
         form.reset();

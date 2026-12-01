@@ -13,7 +13,7 @@ class PlantListTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_dashboard_displays_the_plant_photo_above_its_name(): void
+    public function test_dashboard_displays_each_plant_photo_and_name_together(): void
     {
         $user = User::factory()->create();
         $plantWithPhoto = Plant::factory()->for($user)->create([
@@ -47,7 +47,8 @@ class PlantListTest extends TestCase
         $user = User::factory()->create();
 
         foreach ([
-            '予測日を過ぎた鉢' => '2026-11-16 23:50:00',
+            '先に水をやるモンステラ' => '2026-11-15 23:50:00',
+            '予測日を過ぎたサンスベリア' => '2026-11-16 23:50:00',
             '今日の鉢' => '2026-11-17 00:15:00',
             '明日の鉢' => '2026-11-18 00:15:00',
         ] as $name => $prediction) {
@@ -65,10 +66,15 @@ class PlantListTest extends TestCase
         $response = $this->actingAs($user)->get(route('dashboard'));
 
         $response->assertOk()->assertSeeInOrder([
+            '優先する水やり',
+            '先に水をやるモンステラ',
+            '2日超過',
             '予測日を過ぎた鉢',
-            '予測日を過ぎています',
+            '予測日を過ぎたサンスベリア',
+            '1日超過',
+            '今日の予定',
             '今日の鉢',
-            '予測日が今日',
+            '2026-11-17',
             '次の予定',
             '明日の鉢',
             'あと1日',

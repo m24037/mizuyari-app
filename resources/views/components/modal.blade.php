@@ -1,7 +1,8 @@
 @props([
     'name',
     'show' => false,
-    'maxWidth' => '2xl'
+    'maxWidth' => '2xl',
+    'focusInput' => false,
 ])
 
 @php
@@ -36,7 +37,13 @@ $maxWidth = [
         if (value) {
             previousFocus = document.activeElement;
             document.body.classList.add('overflow-y-hidden');
-            {{ $attributes->has('focusable') ? 'setTimeout(() => firstFocusable()?.focus(), 100)' : '' }}
+            @if ($focusInput)
+                setTimeout(() => {
+                    if (show) (focusables().find(element => element.hasAttribute('data-modal-autofocus')) || firstFocusable())?.focus();
+                }, 100);
+            @elseif ($attributes->has('focusable'))
+                setTimeout(() => firstFocusable()?.focus(), 100);
+            @endif
         } else {
             document.body.classList.remove('overflow-y-hidden');
             previousFocus?.focus({ preventScroll: true });
@@ -49,7 +56,7 @@ $maxWidth = [
     x-on:keydown.tab.prevent="$event.shiftKey || nextFocusable().focus()"
     x-on:keydown.shift.tab.prevent="prevFocusable().focus()"
     x-show="show"
-    class="fixed inset-0 overflow-y-auto px-4 py-6 sm:px-0 z-50"
+    class="plant-modal-position fixed inset-0 overflow-y-auto px-4 py-6 sm:px-0 z-50"
     style="display: {{ $show ? 'block' : 'none' }};"
 >
     <div
@@ -63,7 +70,7 @@ $maxWidth = [
         x-transition:leave-start="opacity-100"
         x-transition:leave-end="opacity-0"
     >
-        <div class="absolute inset-0 bg-gray-500 opacity-75"></div>
+        <div class="plant-modal-backdrop absolute inset-0 bg-gray-500 opacity-75"></div>
     </div>
 
     <div

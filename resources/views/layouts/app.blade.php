@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 @php($plantTheme = $attributes->has('plant-theme'))
+@php($plantEditorial = $plantTheme && $attributes->has('plant-editorial'))
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
         <meta charset="utf-8">
@@ -26,9 +27,9 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="font-sans antialiased">
-        <div @class(['min-h-screen', 'plant-app' => $plantTheme, 'bg-gray-100' => ! $plantTheme])
+        <div @class(['min-h-screen', 'plant-app' => $plantTheme, 'plant-app--editorial' => $plantEditorial, 'bg-gray-100' => ! $plantTheme])
             @if ($plantTheme) x-data="plantTheme" @endif>
-            @include('layouts.navigation')
+            @include($plantEditorial ? 'layouts.plant-navigation' : 'layouts.navigation')
 
             <!-- Page Heading -->
             @isset($header)

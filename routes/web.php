@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\DemoController;
 use App\Http\Controllers\PlantController;
 use App\Http\Controllers\ProfileController;
@@ -7,7 +8,6 @@ use App\Http\Controllers\SummaryController;
 use App\Http\Controllers\WateringLogController;
 use App\Http\Controllers\WateringLogEntryController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\CalendarController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -32,6 +32,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/demo/notify', [DemoController::class, 'notify'])->name('demo.notify');
 
     Route::get('/plants/{plant}/photo', [PlantController::class, 'photo'])->name('plants.photo');
+    Route::get('/plants/{plant}/watering-logs/{wateringLog}/photo', [WateringLogEntryController::class, 'photo'])
+        ->scopeBindings()
+        ->name('plants.watering-logs.photo');
     Route::resource('plants.watering-logs', WateringLogEntryController::class)
         ->only(['create', 'store'])
         ->scoped();
