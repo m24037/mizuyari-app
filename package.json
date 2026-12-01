@@ -21,6 +21,8 @@
         "@laravel/multiplex": "^0.4.1"
     },
     "dependencies": {
+        "@fullcalendar/core": "^6.1.22",
+        "@fullcalendar/daygrid": "^6.1.22",
         "chart.js": "^4.6.1"
     }
 }
