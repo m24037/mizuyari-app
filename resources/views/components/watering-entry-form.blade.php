@@ -9,6 +9,7 @@
 <form
     method="POST"
     action="{{ $action }}"
+    enctype="multipart/form-data"
     {{ $attributes->class('grid gap-4') }}
     x-data="wateringEntryForm(@js($memo))"
     x-on:submit="submitEntry($event)"
@@ -67,6 +68,21 @@
             <span x-text="memo.length">{{ mb_strlen($memo) }}</span> / 1,000
         </p>
         <x-input-error :messages="$errors->get('memo')" class="mt-1" />
+    </div>
+
+    <div>
+        <x-input-label for="watering-photo" value="写真（任意）" />
+        <input
+            id="watering-photo"
+            name="photo"
+            type="file"
+            accept="image/jpeg,image/png"
+            aria-describedby="watering-photo-help{{ $errors->has('photo') ? ' watering-photo-error' : '' }}"
+            @if ($errors->has('photo')) aria-invalid="true" @endif
+            class="mt-1 block min-h-11 w-full cursor-pointer rounded-md border border-gray-300 p-1.5 text-sm file:mr-2 file:rounded file:border-0 file:px-3 file:py-1.5 file:text-sm file:font-medium"
+        >
+        <p id="watering-photo-help" class="mt-1 text-xs text-[color:var(--plant-muted)]">JPEG・PNGを1枚、5MBまで</p>
+        <x-input-error id="watering-photo-error" :messages="$errors->get('photo')" class="mt-1" />
     </div>
 
     <div class="flex flex-wrap justify-end gap-2 pt-2">

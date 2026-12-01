@@ -7,6 +7,7 @@ use App\Http\Requests\StoreWateringLogRequest;
 use App\Http\Requests\UpdatePlantRequest;
 use App\Models\Plant;
 use App\Services\PredictionService;
+use App\Services\WateringLogPhotoStorage;
 use Carbon\Carbon;
 use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\RedirectResponse;
@@ -86,17 +87,21 @@ class PlantController extends Controller
         return redirect()->route('plants.show', $plant)->with('success', '植物の情報を更新しました。');
     }
 
-    public function destroy(Plant $plant): RedirectResponse
+    public function destroy(Plant $plant, WateringLogPhotoStorage $photos): RedirectResponse
     {
         $this->authorize('delete', $plant);
 
-        $photoPath = $plant->getConnection()->transaction(function () use ($plant) {
+        [$photoPath, $wateringPhotoPaths] = $plant->getConnection()->transaction(function () use ($plant) {
             $record = Plant::query()->lockForUpdate()->findOrFail($plant->getKey());
-            $record->delete();
+            $paths = $record->wateringLogs()->whereNotNull('photo_path')->distinct()->pluck('photo_path');
+            abort_unless($record->delete(), 500);
 
-            return $record->photo_path;
+            return [$record->photo_path, $paths];
         });
         $this->deletePhoto($photoPath);
+        foreach ($wateringPhotoPaths as $path) {
+            $photos->delete($path);
+        }
 
         return redirect()->route('plants.index')->with('success', '植物を削除しました。');
     }

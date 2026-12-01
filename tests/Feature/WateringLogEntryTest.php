@@ -21,7 +21,11 @@ class WateringLogEntryTest extends TestCase
 
         $response = $this->actingAs($owner)->get(route('plants.watering-logs.create', $plant));
 
-        $response->assertOk()->assertSee('2026-11-17T12:34')->assertSee('mL');
+        $response->assertOk()
+            ->assertSee('2026-11-17T12:34')
+            ->assertSee('mL')
+            ->assertSee('enctype="multipart/form-data"', false)
+            ->assertSee('name="photo"', false);
     }
 
     public function test_owner_adds_a_log_and_sees_it_as_the_latest_record(): void

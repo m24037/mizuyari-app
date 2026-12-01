@@ -199,7 +199,7 @@ html[data-plant-theme="dark"] {
     --plant-action: #204c37;
     --plant-action-hover: #163c2b;
     --plant-action-ink: #fff;
-    --plant-due: #833d24;
+    --plant-overdue-text: #A34832;
     --plant-danger: #922f2f;
     --plant-depth: rgb(24 36 29 / 8%);
     font-family: Geist, "Hiragino Sans", "Yu Gothic", Meiryo, system-ui, sans-serif;
@@ -216,7 +216,6 @@ html[data-plant-theme="dark"] {
     --plant-action: #bedac6;
     --plant-action-hover: #d1e7d6;
     --plant-action-ink: #183024;
-    --plant-due: #ffc09e;
     --plant-danger: #ffb4ad;
     --plant-depth: rgb(238 244 238 / 8%);
 }

@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Plant;
 use App\Models\WateringLog;
+use App\Services\WateringLogPhotoStorage;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class WateringLogController extends Controller
@@ -43,11 +45,12 @@ class WateringLogController extends Controller
             ->with('success', '水やり記録を更新しました。');
     }
 
-    public function destroy(Plant $plant, WateringLog $wateringLog)
+    public function destroy(Plant $plant, WateringLog $wateringLog, WateringLogPhotoStorage $photos): RedirectResponse
     {
         $this->ensurePlantOwner($plant);
 
-        $wateringLog->delete();
+        abort_unless($wateringLog->delete(), 500);
+        $photos->delete($wateringLog->photo_path);
 
         return redirect()
             ->route('plants.watering-logs.index', $plant)

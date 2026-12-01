@@ -5,14 +5,117 @@ namespace Tests\Feature;
 use App\Models\Plant;
 use App\Models\User;
 use App\Models\WateringLog;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use PHPUnit\Framework\Attributes\TestWith;
+use RuntimeException;
 use Tests\TestCase;
 
 class WateringLogPhotoTest extends TestCase
 {
     use RefreshDatabase;
+
+    #[TestWith(['leaves.jpg', 'image/jpeg'])]
+    #[TestWith(['leaves.png', 'image/png'])]
+    public function test_uploaded_photo_is_saved_privately_and_appears_in_growth_records(string $filename, string $mimeType): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-11-17 12:34:56', 'Asia/Tokyo'));
+        $disk = Storage::fake('local');
+        $owner = User::factory()->create();
+        $plant = Plant::factory()->for($owner)->create();
+
+        $response = $this->actingAs($owner)->post(route('plants.watering-logs.store', $plant), [
+            'watered_at' => '2026-11-17T12:34',
+            'amount_ml' => 175,
+            'photo' => UploadedFile::fake()->image($filename),
+        ]);
+
+        $response->assertRedirect(route('plants.show', $plant));
+        $record = $plant->wateringLogs()->sole();
+        $disk->assertExists($record->photo_path);
+        $photoUrl = route('plants.watering-logs.photo', [$plant, $record]);
+        $this->get(route('plants.show', $plant))
+            ->assertOk()
+            ->assertSeeInOrder(['成長記録', $photoUrl]);
+        $this->get($photoUrl)->assertOk()->assertHeader('Content-Type', $mimeType)->assertStreamed();
+    }
+
+    #[TestWith(['leaves.gif', 10, 'JPEGまたはPNGの写真を選んでください。'])]
+    #[TestWith(['leaves.png', 5121, '写真は5MB以内にしてください。'])]
+    public function test_invalid_photo_leaves_no_file_or_record(string $filename, int $kilobytes, string $message): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-11-17 12:34:56', 'Asia/Tokyo'));
+        $disk = Storage::fake('local');
+        $owner = User::factory()->create();
+        $plant = Plant::factory()->for($owner)->create();
+
+        $response = $this->actingAs($owner)->post(route('plants.watering-logs.store', $plant), [
+            'watered_at' => '2026-11-17T12:34',
+            'amount_ml' => 175,
+            'photo' => UploadedFile::fake()->image($filename)->size($kilobytes),
+        ]);
+
+        $response->assertRedirect(route('plants.watering-logs.create', $plant))
+            ->assertSessionHasErrors(['photo' => $message])
+            ->assertSessionHasInput('amount_ml', 175);
+        $this->assertDatabaseMissing('watering_logs', ['plant_id' => $plant->id]);
+        $this->assertSame([], $disk->allFiles());
+    }
+
+    public function test_failed_record_save_removes_the_uploaded_photo(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-11-17 12:34:56', 'Asia/Tokyo'));
+        $disk = Storage::fake('local');
+        $owner = User::factory()->create();
+        $plant = Plant::factory()->for($owner)->create();
+        WateringLog::created(static function () {
+            throw new RuntimeException('Simulated record save failure');
+        });
+
+        $response = $this->actingAs($owner)->post(route('plants.watering-logs.store', $plant), [
+            'watered_at' => '2026-11-17T12:34',
+            'amount_ml' => 175,
+            'photo' => UploadedFile::fake()->image('leaves.png'),
+        ]);
+
+        $response->assertServerError();
+        $this->assertDatabaseMissing('watering_logs', ['plant_id' => $plant->id]);
+        $this->assertSame([], $disk->allFiles());
+    }
+
+    #[TestWith(['local'])]
+    #[TestWith(['public'])]
+    public function test_deleting_a_watering_record_removes_its_photo(string $diskName): void
+    {
+        $disk = Storage::fake($diskName);
+        $owner = User::factory()->create();
+        $plant = Plant::factory()->for($owner)->create();
+        $path = $disk->putFile('watering-logs', UploadedFile::fake()->image('leaves.png'));
+        $record = WateringLog::factory()->for($plant)->create(['photo_path' => $path]);
+
+        $this->actingAs($owner)->delete(route('plants.watering-logs.destroy', [$plant, $record]))
+            ->assertRedirect(route('plants.watering-logs.index', $plant));
+
+        $this->assertModelMissing($record);
+        $disk->assertMissing($path);
+    }
+
+    public function test_deleting_a_plant_removes_the_photos_of_its_watering_records(): void
+    {
+        $disk = Storage::fake('local');
+        $owner = User::factory()->create();
+        $plant = Plant::factory()->for($owner)->create();
+        $path = $disk->putFile('watering-logs', UploadedFile::fake()->image('leaves.png'));
+        $record = WateringLog::factory()->for($plant)->create(['photo_path' => $path]);
+
+        $this->actingAs($owner)->delete(route('plants.destroy', $plant))
+            ->assertRedirect(route('plants.index'));
+
+        $this->assertModelMissing($record);
+        $disk->assertMissing($path);
+    }
 
     public function test_plant_detail_displays_the_latest_photo_and_growth_photos_in_record_order(): void
     {
