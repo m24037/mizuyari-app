@@ -115,4 +115,25 @@ class PlantImportTest extends TestCase
 
         $this->assertSame(0, $user->plants()->count());
     }
+
+    public function test_エラーの行番号が実際の_cs_vの行と一致する(): void
+    {
+        $user = User::factory()->create();
+
+        // 見出しが1行目、バジルが2行目、ポトス（不正）が3行目
+        $this->actingAs($user)->post(route('plants.import.store'), [
+            'file' => $this->csv("バジル,バジル,窓際,小,80,3\nポトス,ポトス,棚,特大,50,6\n"),
+        ])->assertSessionHas('import_errors', fn ($errors) => array_keys($errors) === [3]);
+
+        $this->assertSame(0, $user->plants()->count());
+    }
+
+    public function test_列が多い行の行番号が実際の_cs_vの行と一致する(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->post(route('plants.import.store'), [
+            'file' => $this->csv("バジル,バジル,窓際,小,80,3\nポトス,ポトス,棚,中,50,6,メモ\n"),
+        ])->assertSessionHas('import_errors', fn ($errors) => array_keys($errors) === [3]);
+    }
 }
