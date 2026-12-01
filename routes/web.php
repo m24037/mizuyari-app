@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\DemoController;
 use App\Http\Controllers\PlantController;
+use App\Http\Controllers\PlantImportController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SummaryController;
 use App\Http\Controllers\WateringLogController;
@@ -22,9 +23,11 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
-    Route::resource('plants', PlantController::class);
-
     Route::get('/summary', [SummaryController::class, 'index'])->name('summary.index');
+
+    // plants/import は resource('plants') より前に置く（{plant} に食われるため）
+    Route::get('plants/import', [PlantImportController::class, 'create'])->name('plants.import.create');
+    Route::post('plants/import', [PlantImportController::class, 'store'])->name('plants.import.store');
 
     Route::get('/demo', [DemoController::class, 'index'])->name('demo.index');
     Route::post('/demo/water', [DemoController::class, 'water'])->name('demo.water');
@@ -32,6 +35,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/demo/notify', [DemoController::class, 'notify'])->name('demo.notify');
 
     Route::get('/plants/{plant}/photo', [PlantController::class, 'photo'])->name('plants.photo');
+
+    Route::resource('plants', PlantController::class);
     Route::resource('plants.watering-logs', WateringLogEntryController::class)
         ->only(['create', 'store'])
         ->scoped();
