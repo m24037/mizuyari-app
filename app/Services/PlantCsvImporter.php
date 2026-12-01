@@ -46,6 +46,19 @@ class PlantCsvImporter
                 $errors[$line] = '行数の上限（'.self::MAX_ROWS.'行）を超えています。';
                 break;
             }
+            $line++;
+            if ($cols === [null]) {
+                continue; // 空行
+            }
+            if (count($rows) >= self::MAX_ROWS) {
+                $errors[$line] = '行数の上限（'.self::MAX_ROWS.'行）を超えています。';
+                break;
+            }
+            if (count($cols) > count(self::HEADERS)) {
+                $errors[$line] = '列が多すぎます（'.count(self::HEADERS).'列まで）。';
+
+                continue;
+            }
 
             $data = array_combine(self::HEADERS, array_pad(array_map('trim', $cols), count(self::HEADERS), ''));
             $data = array_map(fn ($v) => $v === '' ? null : $v, $data);

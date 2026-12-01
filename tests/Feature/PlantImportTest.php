@@ -25,7 +25,8 @@ class PlantImportTest extends TestCase
 
         $this->actingAs($user)->post(route('plants.import.store'), [
             'file' => $this->csv("バジル,バジル,窓際,小,80,3\nポトス,ポトス,棚,中,50,6\n"),
-        ])->assertRedirect(route('plants.index'));
+        ])->assertRedirect(route('plants.index'))
+            ->assertSessionHas('success');
 
         $this->assertSame(2, $user->plants()->count());
         $this->assertDatabaseHas('plants', ['user_id' => $user->id, 'name' => 'バジル', 'is_demo' => false]);
@@ -102,5 +103,16 @@ class PlantImportTest extends TestCase
     public function test_未ログインはログイン画面へ(): void
     {
         $this->post(route('plants.import.store'))->assertRedirect(route('login'));
+    }
+
+    public function test_列が多い行はエラーになり500にならない(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->post(route('plants.import.store'), [
+            'file' => $this->csv("バジル,バジル,窓際,小,80,3,メモ\n"),
+        ])->assertSessionHas('import_errors');
+
+        $this->assertSame(0, $user->plants()->count());
     }
 }

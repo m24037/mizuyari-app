@@ -21,6 +21,6 @@ class PlantImportController extends Controller
         }
 
         return redirect()->route('plants.index')
-            ->with('status', "{$result['imported']}件の植物を取り込みました。");
+            ->with('success', "{$result['imported']}件の植物を取り込みました。");
     }
 }
