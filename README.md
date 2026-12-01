@@ -56,3 +56,9 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+### 植物のCSV取り込み
+- `/plants/import` から、UTF-8のCSV（最大500行、2MB）をアップロードする
+- 見出し行：`name,species,location,pot_size,daily_base_ml,default_interval_days`
+- 1行でも不正なら、全件取り消し（行番号付きでエラー表示）
+- 同じ名前の植物は登録できない（水やり記録のCSVで、植物名から記録先を特定するため）。同じ種類を複数育てる場合は、「バジル①」「バジル②」のように区別できる名前を付ける

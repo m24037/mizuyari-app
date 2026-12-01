@@ -2,7 +2,9 @@
 
 use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\DemoController;
+use App\Http\Controllers\LineSettingController;
 use App\Http\Controllers\PlantController;
+use App\Http\Controllers\PlantImportController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SummaryController;
 use App\Http\Controllers\WateringLogController;
@@ -22,9 +24,16 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
-    Route::resource('plants', PlantController::class);
+    Route::patch('/settings/line', [LineSettingController::class, 'update'])->name('line-settings.update');
+    Route::post('/settings/line/test', [LineSettingController::class, 'test'])
+        ->middleware('throttle:5,1')
+        ->name('line-settings.test');
 
     Route::get('/summary', [SummaryController::class, 'index'])->name('summary.index');
+
+    // plants/import は resource('plants') より前に置く（{plant} に食われるため）
+    Route::get('plants/import', [PlantImportController::class, 'create'])->name('plants.import.create');
+    Route::post('plants/import', [PlantImportController::class, 'store'])->name('plants.import.store');
 
     Route::get('/demo', [DemoController::class, 'index'])->name('demo.index');
     Route::post('/demo/water', [DemoController::class, 'water'])->name('demo.water');
@@ -35,6 +44,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/plants/{plant}/watering-logs/{wateringLog}/photo', [WateringLogEntryController::class, 'photo'])
         ->scopeBindings()
         ->name('plants.watering-logs.photo');
+
+    Route::resource('plants', PlantController::class);
     Route::resource('plants.watering-logs', WateringLogEntryController::class)
         ->only(['create', 'store'])
         ->scoped();
