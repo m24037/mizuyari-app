@@ -46,6 +46,7 @@ class DemoController extends Controller
 
     /**
      * デモ用の水やり記録を保存し、次回予測日を更新する（F-15）
+     * ※デモ内経過日数（基準日＋最大21日）で未来日付を保存する必要があるため、F-05の未来日バリデーションとは独立して保存する
      */
     public function water(Request $request): JsonResponse
     {
@@ -123,17 +124,16 @@ class DemoController extends Controller
 
         $sentAt = now('Asia/Tokyo')->format('H:i:s');
         $lineLinked = ! empty($user->line_user_id);
+        $moisturePercent = (int) floor((float) $validated['moisture']);
 
         // TODO(F-09/F-14): 通知担当者が既存のLINE送信サービスをここへ接続する
-        // 例: if ($lineLinked) { $lineNotifyService->sendWateringAlert($user, $plant); }
+        // 例: if ($lineLinked) { $lineNotifier->sendWateringAlert($user, $plant); }
 
         return response()->json([
             'status' => 'ok',
             'sent_at' => $sentAt,
             'line_linked' => $lineLinked,
-            'message' => $lineLinked
-                ? "【LINE送信完了】{$plant->name}の水分が" . round((float) $validated['moisture']) . '%に低下しました'
-                : "【送信ログ記録】{$plant->name}の渇き検知（LINE未連携のため画面ログのみ記録）",
+            'message' => "【渇き検知】{$plant->name}の水分が{$moisturePercent}%に低下しました（LINE送信は未接続）",
         ]);
     }
 

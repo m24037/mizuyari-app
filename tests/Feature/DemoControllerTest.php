@@ -93,7 +93,7 @@ class DemoControllerTest extends TestCase
         $notifyRes->assertOk()
             ->assertJson([
                 'status' => 'ok',
-                'line_linked' => true,
+                'line_linked' => true, 'message' => '【渇き検知】デモ用ポトス（仮想植木鉢）の水分が28%に低下しました（LINE送信は未接続）',
             ]);
 
         // 水やり後にリセットを実行すると記録が0件に戻る
