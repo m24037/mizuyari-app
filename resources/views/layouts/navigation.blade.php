@@ -35,6 +35,18 @@
                 >
                     集計
                 </a>
+
+                <a
+                    href="{{ route('demo.index') }}"
+                    lang="ja"
+                    @class([
+                        'inline-flex items-center border-b-2 px-1 pt-1 text-sm font-semibold transition',
+                        'border-[var(--plant-action,#274238)] text-[#274238]' => request()->routeIs('demo.*'),
+                        'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700' => ! request()->routeIs('demo.*'),
+                    ])
+                >
+                    デモ
+                </a>
             </div>
 
             @if ($plantTheme ?? false)
@@ -110,6 +122,9 @@
             </x-responsive-nav-link>
             <x-responsive-nav-link :href="route('summary.index')" :active="request()->routeIs('summary.*')">
                 集計
+            </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('demo.index')" :active="request()->routeIs('demo.*')">
+                デモ
             </x-responsive-nav-link>
         </div>
 
