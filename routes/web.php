@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\DemoController;
 use App\Http\Controllers\PlantController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SummaryController;
@@ -24,13 +25,16 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/summary', [SummaryController::class, 'index'])->name('summary.index');
 
+    Route::get('/demo', [DemoController::class, 'index'])->name('demo.index');
+    Route::post('/demo/water', [DemoController::class, 'water'])->name('demo.water');
+    Route::post('/demo/reset', [DemoController::class, 'reset'])->name('demo.reset');
+    Route::post('/demo/notify', [DemoController::class, 'notify'])->name('demo.notify');
+
     Route::get('/plants/{plant}/photo', [PlantController::class, 'photo'])->name('plants.photo');
     Route::resource('plants.watering-logs', WateringLogEntryController::class)
         ->only(['create', 'store'])
         ->scoped();
-
 });
-
 
 Route::middleware('auth')->group(function () {
     Route::resource('plants.watering-logs', WateringLogController::class)
